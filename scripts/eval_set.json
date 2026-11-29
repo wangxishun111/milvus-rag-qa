@@ -1,0 +1,42 @@
+[
+  {
+    "question": "星河笔记的发布日期是什么时候？",
+    "expected_docs": ["星河笔记产品手册.md"]
+  },
+  {
+    "question": "星河笔记团队版定价多少？",
+    "expected_docs": ["星河笔记产品手册.md"]
+  },
+  {
+    "question": "星河笔记的技术架构是怎样的？",
+    "expected_docs": ["星河笔记产品手册.md"]
+  },
+  {
+    "question": "星河笔记有哪些已知限制？",
+    "expected_docs": ["星河笔记产品手册.md"]
+  },
+  {
+    "question": "RRF 的公式和 k 值通常取多少？",
+    "expected_docs": ["向量检索入门.md"]
+  },
+  {
+    "question": "为什么稠密检索处理不了错误码这类查询？",
+    "expected_docs": ["向量检索入门.md"]
+  },
+  {
+    "question": "重排模型为什么只对少量候选做精排？",
+    "expected_docs": ["向量检索入门.md"]
+  },
+  {
+    "question": "检索不到想要的内容应该怎么排查？",
+    "expected_docs": ["团队协作FAQ.md"]
+  },
+  {
+    "question": "两个人同时编辑同一篇笔记会怎样？",
+    "expected_docs": ["团队协作FAQ.md"]
+  },
+  {
+    "question": "单次导入最多支持多少个文件？",
+    "expected_docs": ["星河笔记产品手册.md", "团队协作FAQ.md"]
+  }
+]

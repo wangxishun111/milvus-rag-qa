@@ -1,0 +1,38 @@
+# --- secrets ---
+.env
+.env.local
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- 本地索引与模型（体积大，不入库）---
+data_manifest.json
+models/
+faiss_index_store/
+*.faiss
+*.pkl
+
+# --- Milvus 容器数据（etcd / minio 落盘，体积可达数 GB）---
+volumes/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- notebook ---
+.ipynb_checkpoints/
+
+# --- 运行产物 ---
+logs/
+*.log

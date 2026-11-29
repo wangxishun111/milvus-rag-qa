@@ -152,12 +152,12 @@ def upsert_document(
     documents = load_single_document(Path(doc_meta["source"]))
     chunks = split_documents(documents, settings)
 
-    doc_meta["version"] = int(doc_meta.get("version", 0)) + 1
+    doc_meta.setdefault("version", 1)
     records = build_chunk_records(chunks, embeddings, doc_meta)
 
     client.insert(collection_name=settings.milvus_collection, data=records)
     print(
-        f"  ✓ 写入 {doc_meta['doc_id']}：{len(records)} chunks，version={doc_meta['version']}"
+        f"  写入 {doc_meta['doc_id']}：{len(records)} chunks，version={doc_meta['version']}"
     )
 
 
@@ -189,7 +189,7 @@ def sync_documents(
 
     for doc in updated:
         previous = manifest["documents"].get(doc["doc_id"], {})
-        doc["version"] = int(previous.get("version", 0))
+        doc["version"] = int(previous.get("version", 0)) + 1
         delete_document_chunks(client, settings, doc["doc_id"])
         upsert_document(client, embeddings, settings, doc)
         manifest["documents"][doc["doc_id"]] = doc
@@ -197,7 +197,7 @@ def sync_documents(
     for doc in deleted:
         delete_document_chunks(client, settings, doc["doc_id"])
         manifest.get("documents", {}).pop(doc["doc_id"], None)
-        print(f"  ✓ 删除 {doc['doc_id']}")
+        print(f"  删除 {doc['doc_id']}")
 
     save_manifest(settings.manifest_path, manifest)
     client.load_collection(settings.milvus_collection)

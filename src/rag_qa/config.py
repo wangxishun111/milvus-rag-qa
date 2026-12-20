@@ -70,6 +70,11 @@ class Settings:
     # --- 路径 ---
     data_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "data" / "sample")
     manifest_path: Path = field(default_factory=lambda: PROJECT_ROOT / "data_manifest.json")
+    image_dir: Path = field(default_factory=lambda: PROJECT_ROOT / "data" / "images")
+    image_collection: str = "rag_images"
+    image_embedding_model: str = "OFA-Sys/chinese-clip-vit-base-patch16"
+    image_embedding_dimension: int = 512
+    image_caption_model: str = "Salesforce/blip-image-captioning-base"
 
     # --- 模型 ---
     embedding_model: str = "BAAI/bge-small-zh-v1.5"
@@ -109,6 +114,13 @@ class Settings:
             milvus_collection=os.getenv("MILVUS_COLLECTION_NAME", "rag_documents"),
             data_dir=data_dir,
             manifest_path=manifest_path,
+            image_dir=_resolve_path(os.getenv("IMAGE_DIR", "data/images")),
+            image_collection=os.getenv("IMAGE_COLLECTION_NAME", "rag_images"),
+            image_embedding_model=os.getenv(
+                "IMAGE_EMBEDDING_MODEL", "OFA-Sys/chinese-clip-vit-base-patch16"
+            ),
+            image_embedding_dimension=_env_int("IMAGE_EMBEDDING_DIMENSION", 512),
+            image_caption_model=os.getenv("IMAGE_CAPTION_MODEL", "Salesforce/blip-image-captioning-base"),
             embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5"),
             embedding_dimension=_env_int("EMBEDDING_DIMENSION", 512),
             cross_encoder_model=os.getenv("CROSS_ENCODER_MODEL", "BAAI/bge-reranker-base"),

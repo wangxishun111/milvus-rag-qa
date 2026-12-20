@@ -14,6 +14,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from rag_qa.config import Settings  # noqa: E402
+from rag_qa.images import search_images  # noqa: E402
 from rag_qa.pipeline import RagPipeline  # noqa: E402
 
 st.set_page_config(page_title="Milvus RAG QA", page_icon="🔍", layout="wide")
@@ -56,8 +57,36 @@ def main() -> None:
     )
     use_factual = st.checkbox("启用事实型直连（实体 + 属性精确匹配）", value=True)
 
+    st.divider()
+    st.subheader("图文图片检索")
+    image_query = st.text_input("描述你要找的图片", placeholder="穿红色衣服的人在室内", key="image_query")
+    strategy = st.selectbox(
+        "检索策略", ["dense", "filtered", "rerank"],
+        format_func=lambda value: {"dense": "CLIP 向量", "filtered": "向量 + 标签过滤",
+                                   "rerank": "向量 + 标签过滤 + 重排"}[value],
+    )
+    if st.button("搜索图片") and image_query.strip():
+        try:
+            image_results, latency_ms = search_images(
+                image_query, settings, pipeline.client, top_k=12, strategy=strategy
+            )
+            st.caption(f"耗时 {latency_ms:.1f} ms · 返回 {len(image_results)} 张")
+            if image_results:
+                columns = st.columns(3)
+                for index, item in enumerate(image_results):
+                    with columns[index % 3]:
+                        st.image(item["path"], use_container_width=True)
+                        st.caption(f"来源：{item['path']}\n\n模型分数：{item['score']:.4f}")
+                        st.write(f"生成标签：{item.get('tags') or '未生成'}")
+                        if item.get("caption"):
+                            st.caption(item["caption"])
+            else:
+                st.info("没有匹配图片。请先运行 scripts/image_search.py index。")
+        except Exception as exc:
+            st.error(f"图片检索失败：{exc}")
+
     if not question.strip():
-        st.info("提示：先在侧边栏点击「增量同步索引」，再输入问题。")
+        st.info("提示：先在侧边栏点击「增量同步索引」，再输入问题；也可以使用上方图片检索。")
         return
 
     with st.spinner("检索并生成中..."):
@@ -81,7 +110,6 @@ def main() -> None:
 
     with st.expander("查看拼接后的上下文"):
         st.text(result.context)
-
 
 if __name__ == "__main__":
     main()
